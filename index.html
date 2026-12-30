@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e14">
+<meta name="description" content="ProDivideConta — divida despesas de festas, viagens e repúblicas, calcule quem deve para quem e envie o acerto com Pix pelo WhatsApp. Sem cadastro; os dados ficam no seu aparelho.">
+<title>ProDivideConta — quem deve para quem, sem conta de cabeça</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FF3355'/%3E%3Cstop offset='1' stop-color='%2300E5FF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='%230b0e14'/%3E%3Ccircle cx='50' cy='28' r='9' fill='url(%23g)'/%3E%3Crect x='22' y='44' width='56' height='12' rx='6' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='74' r='9' fill='url(%23g)'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0b0e14; --card:#121722; --card2:#171e2c; --line:#232c3f;
+    --text:#eef2f8; --muted:#9aa7bd; --red:#FF3355; --cyan:#00E5FF;
+    --green:#2ee6a8; --amber:#ffc857; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:
+      radial-gradient(700px 320px at 15% -80px, rgba(255,51,85,.16), transparent 60%),
+      radial-gradient(700px 320px at 85% -80px, rgba(0,229,255,.13), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.45;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+  header{display:flex;gap:14px;align-items:center;margin:8px 0 6px}
+  .logo{
+    width:54px;height:54px;border-radius:15px;flex:0 0 auto;display:grid;place-items:center;
+    background:linear-gradient(135deg,rgba(255,51,85,.18),rgba(0,229,255,.18));
+    border:1px solid var(--line);font-size:32px;font-weight:800;
+    background-clip:padding-box;color:var(--cyan);
+    text-shadow:2px 0 var(--red),-2px 0 rgba(0,229,255,.7);
+  }
+  h1{font-size:clamp(26px,5vw,38px);margin:0;letter-spacing:-.02em}
+  h1 .pro{background:linear-gradient(90deg,var(--red),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tagline{color:var(--muted);margin:2px 0 0;font-size:15px}
+  .privacy{
+    display:flex;gap:8px;align-items:flex-start;color:var(--muted);font-size:13px;
+    border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:16px 0 20px;background:rgba(18,23,34,.6)
+  }
+  .grid{display:grid;grid-template-columns:1fr;gap:16px}
+  @media(min-width:920px){.grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:start}
+    .col-right{position:sticky;top:16px}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+  .card h2{margin:0 0 4px;font-size:18px}
+  .card .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+  input[type=text],input[type=tel],select,textarea{
+    width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);
+    border-radius:11px;padding:12px;font-size:16px;outline:none;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,229,255,.15)}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>*{flex:1 1 160px}
+  button{
+    appearance:none;border:1px solid var(--line);background:var(--card2);color:var(--text);
+    border-radius:11px;padding:12px 16px;font-size:15px;font-weight:600;cursor:pointer;min-height:46px;
+  }
+  button:hover{border-color:#33415e}
+  button:active{transform:translateY(1px)}
+  .btn-primary{background:linear-gradient(90deg,var(--red),#ff5c39);border:none;color:#fff;width:100%;margin-top:14px}
+  .btn-cyan{background:linear-gradient(90deg,#0090b3,var(--cyan));border:none;color:#04222b;width:100%;margin-top:10px}
+  .btn-ghost{background:transparent}
+  .btn-small{padding:7px 11px;min-height:36px;font-size:13px;border-radius:9px}
+  .btn-danger{color:#ff8296}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+  .chip{
+    border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:9px 14px;
+    font-size:14px;cursor:pointer;user-select:none;display:inline-flex;gap:7px;align-items:center;min-height:40px;
+  }
+  .chip input{accent-color:var(--cyan);width:17px;height:17px;margin:0}
+  .chip.on{border-color:var(--cyan);color:#fff}
+  .event-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .event-tab{border-radius:999px;padding:9px 15px;font-size:14px}
+  .event-tab.active{background:linear-gradient(90deg,rgba(255,51,85,.25),rgba(0,229,255,.25));border-color:var(--cyan)}
+  .item{
+    display:flex;gap:10px;align-items:flex-start;justify-content:space-between;
+    border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin-bottom:9px;background:rgba(23,30,44,.55)
+  }
+  .item .main{min-width:0}
+  .item .title{font-weight:700;overflow-wrap:anywhere}
+  .item .sub{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+  .item .actions{display:flex;gap:6px;flex:0 0 auto}
+  .money{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .empty{color:var(--muted);border:1px dashed var(--line);border-radius:13px;padding:16px;text-align:center;font-size:14px}
+  .total-box{
+    text-align:center;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;
+    background:linear-gradient(135deg,rgba(255,51,85,.10),rgba(0,229,255,.10))
+  }
+  .total-box .label{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+  .total-box .value{font-size:34px;font-weight:800;letter-spacing:-.02em}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{color:var(--muted);font-weight:600;text-align:right;padding:7px 6px;border-bottom:1px solid var(--line);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  th:first-child{text-align:left}
+  td{padding:9px 6px;border-bottom:1px solid rgba(35,44,63,.6);text-align:right;font-variant-numeric:tabular-nums}
+  td:first-child{text-align:left;font-weight:600;overflow-wrap:anywhere}
+  .pos{color:var(--green)} .neg{color:#ff8296} .zero{color:var(--muted)}
+  .transfer{border:1px solid var(--line);border-radius:13px;padding:13px 14px;margin-bottom:9px;background:rgba(23,30,44,.55)}
+  .transfer.paid{opacity:.55}
+  .transfer .line1{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .transfer .who{font-weight:700;overflow-wrap:anywhere}
+  .transfer .arrow{color:var(--cyan);font-weight:800}
+  .transfer .amount{font-size:19px;font-weight:800}
+  .transfer .pix{color:var(--muted);font-size:13px;margin-top:4px;overflow-wrap:anywhere}
+  .transfer .pix b{color:var(--text);font-weight:600}
+  .transfer .foot{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap}
+  .paid-toggle{display:inline-flex;gap:7px;align-items:center;font-size:14px;cursor:pointer;color:var(--muted)}
+  .paid-toggle input{accent-color:var(--green);width:18px;height:18px;margin:0}
+  textarea.report{min-height:220px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;white-space:pre-wrap}
+  .toast{
+    position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);z-index:50;
+    background:#1c2638;border:1px solid var(--cyan);color:var(--text);border-radius:12px;
+    padding:12px 18px;font-size:15px;box-shadow:0 12px 34px rgba(0,0,0,.5);transition:transform .25s ease;max-width:92vw;text-align:center;
+  }
+  .toast.show{transform:translate(-50%,0)}
+  footer{color:var(--muted);font-size:13px;text-align:center;margin-top:26px}
+  footer .row{justify-content:center}
+  footer button{flex:0 1 auto}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  @media(max-width:520px){.card{padding:15px}.item{flex-direction:column}.item .actions{align-self:flex-end}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">÷</div>
+    <div>
+      <h1><span class="pro">Pro</span>DivideConta</h1>
+      <p class="tagline">Quem gastou, quem deve e para quem pagar — com o acerto pronto para o WhatsApp.</p>
+    </div>
+  </header>
+
+  <div class="privacy">
+    <span aria-hidden="true">🔒</span>
+    <span>Sem cadastro e sem servidor: eventos, pessoas, gastos e chaves Pix ficam <b>salvos só neste aparelho</b> (no navegador). Use “Exportar backup” no rodapé para guardar uma cópia.</span>
+  </div>
+
+  <main id="app"></main>
+
+  <footer>
+    <div class="row">
+      <button type="button" id="btn-export">Exportar backup (JSON)</button>
+      <button type="button" id="btn-import">Importar backup</button>
+      <input type="file" id="import-file" accept="application/json,.json" class="sr-only" aria-label="Arquivo de backup">
+    </div>
+    <p>ProDivideConta · versão 1.0 (MVP) · O app só faz as contas — ele não movimenta dinheiro nem confirma pagamentos.</p>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============ Núcleo de cálculo (valores sempre em centavos) ============ */
+function parseAmountToCents(raw){
+  if(raw==null) return null;
+  let s=String(raw).trim().replace(/R\$\s*/i,"").replace(/\s+/g,"");
+  if(!s) return null;
+  if(s.indexOf(",")>=0){
+    // Formato brasileiro: 1.234,56
+    s=s.replace(/\./g,"").replace(",",".");
+  }else if(/^\d{1,3}(\.\d{3})+$/.test(s)){
+    // 1.234 = mil duzentos e trinta e quatro
+    s=s.replace(/\./g,"");
+  }
+  if(!/^\d+(\.\d{1,2})?$/.test(s)) return null;
+  const cents=Math.round(parseFloat(s)*100);
+  return cents>0?cents:null;
+}
+function fmt(cents){
+  const sign=cents<0?"-":"";
+  const abs=Math.abs(cents);
+  const reais=Math.floor(abs/100).toString().replace(/\B(?=(\d{3})+(?!\d))/g,".");
+  const cent=String(abs%100).padStart(2,"0");
+  return sign+"R$ "+reais+","+cent;
+}
+function calculate(ev){
+  const per={};
+  ev.participants.forEach(p=>{per[p.id]={paid:0,share:0,balance:0};});
+  let total=0;
+  ev.expenses.forEach(exp=>{
+    total+=exp.amountCents;
+    if(per[exp.payerId]) per[exp.payerId].paid+=exp.amountCents;
+    // Participantes da divisão, na ordem do evento (desempate dos centavos)
+    const ids=ev.participants.map(p=>p.id).filter(id=>exp.splitIds.indexOf(id)>=0);
+    if(!ids.length) return;
+    const base=Math.floor(exp.amountCents/ids.length);
+    let rest=exp.amountCents-base*ids.length;
+    ids.forEach(id=>{
+      per[id].share+=base+(rest>0?1:0);
+      if(rest>0) rest--;
+    });
+  });
+  ev.participants.forEach(p=>{per[p.id].balance=per[p.id].paid-per[p.id].share;});
+  // Acerto com o menor número de transferências (guloso: maior devedor x maior credor)
+  const debtors=ev.participants.filter(p=>per[p.id].balance<0)
+    .map(p=>({id:p.id,left:-per[p.id].balance})).sort((a,b)=>b.left-a.left);
+  const creditors=ev.participants.filter(p=>per[p.id].balance>0)
+    .map(p=>({id:p.id,left:per[p.id].balance})).sort((a,b)=>b.left-a.left);
+  const transfers=[];
+  let i=0,j=0;
+  while(i<debtors.length&&j<creditors.length){
+    const amount=Math.min(debtors[i].left,creditors[j].left);
+    if(amount>0) transfers.push({fromId:debtors[i].id,toId:creditors[j].id,amountCents:amount});
+    debtors[i].left-=amount; creditors[j].left-=amount;
+    if(debtors[i].left===0) i++;
+    if(creditors[j].left===0) j++;
+  }
+  return {total:total,per:per,transfers:transfers};
+}
+function transferKey(t){return t.fromId+">"+t.toId+">"+t.amountCents;}
+function buildReport(ev){
+  const calc=calculate(ev);
+  const name=id=>{const p=ev.participants.find(x=>x.id===id);return p?p.name:"?";};
+  const pix=id=>{const p=ev.participants.find(x=>x.id===id);return p&&p.pix?p.pix:"";};
+  const lines=[];
+  lines.push("🧾 *"+ev.name+"* — acerto de contas");
+  lines.push("");
+  lines.push("*Gastos (total "+fmt(calc.total)+"):*");
+  if(!ev.expenses.length) lines.push("• Nenhum gasto lançado.");
+  ev.expenses.forEach(exp=>{
+    const all=exp.splitIds.length===ev.participants.length;
+    const split=all?"":" (dividido entre "+exp.splitIds.map(name).join(", ")+")";
+    lines.push("• "+exp.desc+" — "+fmt(exp.amountCents)+" (pagou: "+name(exp.payerId)+")"+split);
+  });
+  lines.push("");
+  lines.push("*Resumo por pessoa:*");
+  ev.participants.forEach(p=>{
+    const r=calc.per[p.id];
+    const saldo=r.balance>0?"recebe "+fmt(r.balance):(r.balance<0?"deve "+fmt(-r.balance):"zerado ✅");
+    lines.push("• "+p.name+": gastou "+fmt(r.paid)+" · parte "+fmt(r.share)+" · "+saldo);
+  });
+  lines.push("");
+  lines.push("*Quem paga para quem:*");
+  if(!calc.transfers.length) lines.push("✅ Ninguém deve nada. Tudo zerado!");
+  calc.transfers.forEach(t=>{
+    const paid=ev.paid&&ev.paid[transferKey(t)];
+    let line=(paid?"✅ ":"➡️ ")+name(t.fromId)+" → "+name(t.toId)+": *"+fmt(t.amountCents)+"*";
+    if(paid) line+=" (pago)";
+    lines.push(line);
+    const k=pix(t.toId);
+    if(k&&!paid) lines.push("   Pix de "+name(t.toId)+": "+k);
+  });
+  lines.push("");
+  lines.push("Feito com o ProDivideConta ÷");
+  return lines.join("\n");
+}
+function buildIndividualMessage(ev,t){
+  const name=id=>{const p=ev.participants.find(x=>x.id===id);return p?p.name:"?";};
+  const to=ev.participants.find(x=>x.id===t.toId);
+  let msg="Oi, "+name(t.fromId)+"! No acerto de *"+ev.name+"*, você paga *"+fmt(t.amountCents)+"* para "+name(t.toId)+".";
+  if(to&&to.pix) msg+="\nPix: "+to.pix;
+  return msg;
+}
+
+/* ============ Estado e persistência local ============ */
+const STORAGE_KEY="prodivideconta:v1";
+let state=loadState();
+let editingParticipantId=null;
+let editingExpenseId=null;
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function emptyState(){return {events:[],activeEventId:null};}
+function loadState(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(!raw) return emptyState();
+    const parsed=JSON.parse(raw);
+    if(!parsed||!Array.isArray(parsed.events)) return emptyState();
+    return parsed;
+  }catch(e){return emptyState();}
+}
+function saveState(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
+  catch(e){toast("Não consegui salvar neste aparelho (armazenamento cheio ou bloqueado).");}
+}
+function activeEvent(){
+  return state.events.find(e=>e.id===state.activeEventId)||state.events[0]||null;
+}
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+let toastTimer=null;
+function toast(msg){
+  const el=document.getElementById("toast");
+  el.textContent=msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove("show"),3200);
+}
+
+/* ============ Renderização ============ */
+function render(){
+  const app=document.getElementById("app");
+  const ev=activeEvent();
+  if(ev) state.activeEventId=ev.id;
+
+  let html='<div class="grid"><div class="col-left">';
+
+  /* Eventos */
+  html+='<section class="card"><h2>1. Evento</h2><p class="hint">Festa, viagem, república, churrasco… cada evento tem suas pessoas e gastos.</p>';
+  if(state.events.length){
+    html+='<div class="event-tabs" role="tablist" aria-label="Eventos">';
+    state.events.forEach(e=>{
+      html+='<button type="button" class="event-tab'+(ev&&e.id===ev.id?" active":"")+'" data-action="select-event" data-id="'+e.id+'">'+esc(e.name)+'</button>';
+    });
+    html+='</div>';
+  }
+  html+='<form id="form-event"><label for="event-name">Nome do novo evento</label>'
+    +'<div class="row"><input type="text" id="event-name" placeholder="Ex.: Festa de sábado" maxlength="80" autocomplete="off">'
+    +'<button type="submit" style="flex:0 1 auto">Criar evento</button></div></form>';
+  if(ev){
+    html+='<div class="row" style="margin-top:12px">'
+      +'<button type="button" class="btn-small btn-ghost" data-action="rename-event">Renomear “'+esc(ev.name)+'”</button>'
+      +'<button type="button" class="btn-small btn-ghost btn-danger" data-action="delete-event">Excluir evento</button></div>';
+  }else{
+    html+='<div class="empty" style="margin-top:14px">Nenhum evento ainda. Crie o primeiro acima — ou veja como funciona com um exemplo pronto:<br><br>'
+      +'<button type="button" data-action="demo">Criar evento de exemplo (festa com 5 amigos)</button></div>';
+  }
+  html+='</section>';
+
+  if(ev){
+    const editingP=ev.participants.find(p=>p.id===editingParticipantId)||null;
+    /* Participantes */
+    html+='<section class="card"><h2>2. Participantes</h2><p class="hint">Quem entra na divisão. A chave Pix é opcional e aparece no relatório de quem vai receber.</p>';
+    if(ev.participants.length){
+      ev.participants.forEach(p=>{
+        html+='<div class="item"><div class="main"><div class="title">'+esc(p.name)+'</div>'
+          +(p.pix?'<div class="sub">Pix: '+esc(p.pix)+'</div>':'<div class="sub">Sem chave Pix cadastrada</div>')
+          +'</div><div class="actions">'
+          +'<button type="button" class="btn-small" data-action="edit-participant" data-id="'+p.id+'">Editar</button>'
+          +'<button type="button" class="btn-small btn-danger" data-action="delete-participant" data-id="'+p.id+'">Excluir</button>'
+          +'</div></div>';
+      });
+    }else{
+      html+='<div class="empty">Adicione pelo menos 2 pessoas para dividir.</div>';
+    }
+    html+='<form id="form-participant"><label for="p-name">'+(editingP?"Editar participante":"Nome")+'</label>'
+      +'<input type="text" id="p-name" placeholder="Ex.: Ana" maxlength="60" autocomplete="off" value="'+esc(editingP?editingP.name:"")+'">'
+      +'<label for="p-pix">Chave Pix (opcional)</label>'
+      +'<input type="text" id="p-pix" placeholder="CPF, telefone, e-mail ou chave aleatória" maxlength="120" autocomplete="off" value="'+esc(editingP?editingP.pix||"":"")+'">'
+      +'<button type="submit" class="btn-primary">'+(editingP?"Salvar participante":"Adicionar participante")+'</button>'
+      +(editingP?'<button type="button" class="btn-ghost" style="width:100%;margin-top:8px" data-action="cancel-edit-participant">Cancelar edição</button>':"")
+      +'</form></section>';
+
+    /* Gastos */
+    const editingE=ev.expenses.find(x=>x.id===editingExpenseId)||null;
+    html+='<section class="card"><h2>3. Gastos</h2><p class="hint">Lance cada compra: o que foi, quanto custou, quem pagou e entre quem o valor é dividido.</p>';
+    if(ev.expenses.length){
+      const name=id=>{const p=ev.participants.find(x=>x.id===id);return p?p.name:"?";};
+      ev.expenses.forEach(exp=>{
+        const all=exp.splitIds.length===ev.participants.length;
+        html+='<div class="item"><div class="main"><div class="title">'+esc(exp.desc)+' · <span class="money">'+fmt(exp.amountCents)+'</span></div>'
+          +'<div class="sub">Pagou: '+esc(name(exp.payerId))+' · Dividido entre: '+(all?"todos":esc(exp.splitIds.map(name).join(", ")))+'</div></div>'
+          +'<div class="actions"><button type="button" class="btn-small" data-action="edit-expense" data-id="'+exp.id+'">Editar</button>'
+          +'<button type="button" class="btn-small btn-danger" data-action="delete-expense" data-id="'+exp.id+'">Excluir</button></div></div>';
+      });
+    }else{
+      html+='<div class="empty">Nenhum gasto lançado ainda.</div>';
+    }
+    if(ev.participants.length>=1){
+      const splitDefault=editingE?editingE.splitIds:ev.participants.map(p=>p.id);
+      html+='<form id="form-expense"><label for="e-desc">'+(editingE?"Editar gasto":"O que foi comprado")+'</label>'
+        +'<input type="text" id="e-desc" placeholder="Ex.: Bebidas alcoólicas" maxlength="90" autocomplete="off" value="'+esc(editingE?editingE.desc:"")+'">'
+        +'<div class="row"><div><label for="e-amount">Valor (R$)</label>'
+        +'<input type="text" id="e-amount" inputmode="decimal" placeholder="Ex.: 249,90" autocomplete="off" value="'+(editingE?(editingE.amountCents/100).toFixed(2).replace(".",","):"")+'"></div>'
+        +'<div><label for="e-payer">Quem pagou</label><select id="e-payer">'
+        +ev.participants.map(p=>'<option value="'+p.id+'"'+(editingE&&editingE.payerId===p.id?" selected":"")+'>'+esc(p.name)+'</option>').join("")
+        +'</select></div></div>'
+        +'<label>Dividido entre quem?</label><div class="chips" id="e-split">'
+        +ev.participants.map(p=>{
+            const on=splitDefault.indexOf(p.id)>=0;
+            return '<label class="chip'+(on?" on":"")+'"><input type="checkbox" value="'+p.id+'"'+(on?" checked":"")+'>'+esc(p.name)+'</label>';
+          }).join("")
+        +'</div>'
+        +'<div class="row"><button type="button" class="btn-small btn-ghost" data-action="split-all">Marcar todos</button>'
+        +'<button type="button" class="btn-small btn-ghost" data-action="split-none">Desmarcar todos</button></div>'
+        +'<button type="submit" class="btn-primary">'+(editingE?"Salvar gasto":"Adicionar gasto")+'</button>'
+        +(editingE?'<button type="button" class="btn-ghost" style="width:100%;margin-top:8px" data-action="cancel-edit-expense">Cancelar edição</button>':"")
+        +'</form>';
+    }else{
+      html+='<p class="hint" style="margin-top:12px">Cadastre os participantes primeiro para lançar gastos.</p>';
+    }
+    html+='</section>';
+  }
+  html+='</div>';
+
+  /* Resultado */
+  html+='<div class="col-right">';
+  if(ev){
+    const calc=calculate(ev);
+    const name=id=>{const p=ev.participants.find(x=>x.id===id);return p?p.name:"?";};
+    html+='<section class="card"><h2>Acerto</h2><p class="hint">Atualiza sozinho a cada lançamento, com o menor número de transferências.</p>'
+      +'<div class="total-box"><div class="label">Total do evento</div><div class="value money">'+fmt(calc.total)+'</div></div>';
+    if(ev.participants.length){
+      html+='<table><thead><tr><th>Pessoa</th><th>Gastou</th><th>Parte</th><th>Saldo</th></tr></thead><tbody>';
+      ev.participants.forEach(p=>{
+        const r=calc.per[p.id];
+        const cls=r.balance>0?"pos":(r.balance<0?"neg":"zero");
+        const saldo=r.balance>0?"recebe "+fmt(r.balance):(r.balance<0?"deve "+fmt(-r.balance):"zerado");
+        html+='<tr><td>'+esc(p.name)+'</td><td>'+fmt(r.paid)+'</td><td>'+fmt(r.share)+'</td><td class="'+cls+'">'+saldo+'</td></tr>';
+      });
+      html+='</tbody></table>';
+    }
+    html+='<h2 style="margin-top:20px">Quem paga para quem</h2>';
+    if(!calc.transfers.length){
+      html+='<div class="empty">'+(ev.expenses.length?"✅ Ninguém deve nada. Tudo zerado!":"Lance os gastos para ver o acerto aqui.")+'</div>';
+    }else{
+      calc.transfers.forEach((t,idx)=>{
+        const to=ev.participants.find(p=>p.id===t.toId);
+        const paid=!!(ev.paid&&ev.paid[transferKey(t)]);
+        html+='<div class="transfer'+(paid?" paid":"")+'"><div class="line1">'
+          +'<span class="who">'+esc(name(t.fromId))+' <span class="arrow">→</span> '+esc(name(t.toId))+'</span>'
+          +'<span class="amount money">'+fmt(t.amountCents)+'</span></div>'
+          +(to&&to.pix?'<div class="pix">Pix de '+esc(to.name)+': <b>'+esc(to.pix)+'</b></div>':'<div class="pix">Sem chave Pix cadastrada para '+esc(name(t.toId))+'.</div>')
+          +'<div class="foot"><label class="paid-toggle"><input type="checkbox" data-action-change="toggle-paid" data-key="'+esc(transferKey(t))+'"'+(paid?" checked":"")+'> Já pagou</label>'
+          +'<button type="button" class="btn-small" data-action="copy-individual" data-idx="'+idx+'">Copiar cobrança individual</button></div></div>';
+      });
+    }
+    html+='</section>';
+
+    html+='<section class="card"><h2>Relatório para o WhatsApp</h2>'
+      +'<p class="hint">Resumo dos gastos, saldos e transferências com Pix. Confira antes de enviar — a chave Pix de quem recebe aparece no texto.</p>'
+      +'<textarea class="report" id="report" readonly aria-label="Relatório do acerto">'+esc(buildReport(ev))+'</textarea>'
+      +'<button type="button" class="btn-primary" data-action="copy-report">Copiar relatório</button>'
+      +'<button type="button" class="btn-cyan" data-action="share-whatsapp">Enviar pelo WhatsApp</button>'
+      +'</section>';
+  }else{
+    html+='<section class="card"><h2>Como funciona</h2>'
+      +'<p class="hint" style="font-size:14px;color:var(--text)">1. Crie um evento (festa, viagem, república).<br>'
+      +'2. Cadastre quem participa, com a chave Pix de cada um.<br>'
+      +'3. Lance os gastos: quem comprou o quê e por quanto.<br>'
+      +'4. O app calcula o acerto com poucas transferências e monta o relatório para o grupo no WhatsApp.</p></section>';
+  }
+  html+='</div></div>';
+  app.innerHTML=html;
+  bindForms(ev);
+}
+
+function bindForms(ev){
+  const formEvent=document.getElementById("form-event");
+  if(formEvent) formEvent.addEventListener("submit",e=>{
+    e.preventDefault();
+    const name=document.getElementById("event-name").value.trim();
+    if(!name){toast("Dê um nome ao evento.");return;}
+    const novo={id:uid(),name:name,createdAt:Date.now(),participants:[],expenses:[],paid:{}};
+    state.events.push(novo); state.activeEventId=novo.id;
+    editingParticipantId=null; editingExpenseId=null;
+    saveState(); render();
+    toast("Evento “"+name+"” criado. Agora cadastre os participantes.");
+  });
+  if(!ev) return;
+
+  const formP=document.getElementById("form-participant");
+  if(formP) formP.addEventListener("submit",e=>{
+    e.preventDefault();
+    const name=document.getElementById("p-name").value.trim();
+    const pix=document.getElementById("p-pix").value.trim();
+    if(!name){toast("Informe o nome da pessoa.");return;}
+    const dup=ev.participants.some(p=>p.id!==editingParticipantId&&p.name.toLowerCase()===name.toLowerCase());
+    if(dup){toast("Já existe um participante chamado “"+name+"”. Use um apelido para diferenciar.");return;}
+    if(editingParticipantId){
+      const p=ev.participants.find(x=>x.id===editingParticipantId);
+      if(p){p.name=name;p.pix=pix;}
+      editingParticipantId=null;
+      toast("Participante atualizado.");
+    }else{
+      ev.participants.push({id:uid(),name:name,pix:pix});
+      toast(name+" entrou no evento.");
+    }
+    saveState(); render();
+  });
+
+  const formE=document.getElementById("form-expense");
+  if(formE){
+    const chips=document.querySelectorAll("#e-split input[type=checkbox]");
+    chips.forEach(cb=>cb.addEventListener("change",()=>{
+      cb.closest(".chip").classList.toggle("on",cb.checked);
+    }));
+    formE.addEventListener("submit",e=>{
+      e.preventDefault();
+      const desc=document.getElementById("e-desc").value.trim();
+      const amountCents=parseAmountToCents(document.getElementById("e-amount").value);
+      const payerId=document.getElementById("e-payer").value;
+      const splitIds=Array.from(document.querySelectorAll("#e-split input[type=checkbox]:checked")).map(cb=>cb.value);
+      if(!desc){toast("Descreva o gasto (ex.: Bebidas).");return;}
+      if(!amountCents){toast("Valor inválido. Use algo como 249,90.");return;}
+      if(!splitIds.length){toast("Marque pelo menos uma pessoa na divisão deste gasto.");return;}
+      if(editingExpenseId){
+        const exp=ev.expenses.find(x=>x.id===editingExpenseId);
+        if(exp){exp.desc=desc;exp.amountCents=amountCents;exp.payerId=payerId;exp.splitIds=splitIds;}
+        editingExpenseId=null;
+        toast("Gasto atualizado.");
+      }else{
+        ev.expenses.push({id:uid(),desc:desc,amountCents:amountCents,payerId:payerId,splitIds:splitIds});
+        toast("Gasto lançado: "+desc+" · "+fmt(amountCents));
+      }
+      saveState(); render();
+    });
+  }
+}
+
+async function copyText(text,successMsg){
+  try{
+    await navigator.clipboard.writeText(text);
+    toast(successMsg);
+  }catch(e){
+    const ta=document.createElement("textarea");
+    ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{document.execCommand("copy");toast(successMsg);}
+    catch(err){toast("Não consegui copiar automaticamente. Selecione o texto e copie manualmente.");}
+    document.body.removeChild(ta);
+  }
+}
+
+document.addEventListener("click",e=>{
+  const btn=e.target.closest("[data-action]");
+  if(!btn) return;
+  const action=btn.getAttribute("data-action");
+  const id=btn.getAttribute("data-id");
+  const ev=activeEvent();
+
+  if(action==="demo"){
+    const people=["Tim","Ana","Bruno","Carla","Diego"].map(n=>({id:uid(),name:n,pix:""}));
+    const demo={id:uid(),name:"Festa de sábado (exemplo)",createdAt:Date.now(),participants:people,paid:{},
+      expenses:[
+        {id:uid(),desc:"Bebidas alcoólicas",amountCents:30000,payerId:people[0].id,splitIds:people.map(p=>p.id)},
+        {id:uid(),desc:"Entradas",amountCents:10000,payerId:people[1].id,splitIds:people.map(p=>p.id)},
+        {id:uid(),desc:"Ingredientes do prato principal",amountCents:25000,payerId:people[2].id,splitIds:people.map(p=>p.id)},
+        {id:uid(),desc:"Refrigerante",amountCents:5000,payerId:people[3].id,splitIds:people.map(p=>p.id)},
+        {id:uid(),desc:"Ingredientes da sobremesa",amountCents:10000,payerId:people[4].id,splitIds:people.map(p=>p.id)}
+      ]};
+    state.events.push(demo); state.activeEventId=demo.id;
+    saveState(); render();
+    toast("Exemplo criado: total R$ 800,00, cota de R$ 160,00 por pessoa.");
+    return;
+  }
+  if(action==="select-event"){
+    state.activeEventId=id; editingParticipantId=null; editingExpenseId=null;
+    saveState(); render(); return;
+  }
+  if(!ev) return;
+
+  if(action==="rename-event"){
+    const novo=prompt("Novo nome do evento:",ev.name);
+    if(novo&&novo.trim()){ev.name=novo.trim();saveState();render();}
+  }
+  if(action==="delete-event"){
+    if(confirm("Excluir o evento “"+ev.name+"” com todas as pessoas e gastos? Isso não tem volta (exporte um backup antes, se precisar).")){
+      state.events=state.events.filter(x=>x.id!==ev.id);
+      state.activeEventId=state.events.length?state.events[0].id:null;
+      editingParticipantId=null; editingExpenseId=null;
+      saveState(); render(); toast("Evento excluído.");
+    }
+  }
+  if(action==="edit-participant"){editingParticipantId=id;render();
+    const el=document.getElementById("p-name"); if(el){el.focus();el.select();}}
+  if(action==="cancel-edit-participant"){editingParticipantId=null;render();}
+  if(action==="delete-participant"){
+    const p=ev.participants.find(x=>x.id===id);
+    if(!p) return;
+    if(ev.expenses.some(x=>x.payerId===id)){
+      toast(p.name+" pagou algum gasto lançado. Exclua ou edite esses gastos antes de remover a pessoa.");return;
+    }
+    if(ev.expenses.some(x=>x.splitIds.length===1&&x.splitIds[0]===id)){
+      toast("Há um gasto dividido só para "+p.name+". Edite esse gasto antes de remover a pessoa.");return;
+    }
+    if(confirm("Remover "+p.name+" do evento?")){
+      ev.participants=ev.participants.filter(x=>x.id!==id);
+      ev.expenses.forEach(x=>{x.splitIds=x.splitIds.filter(s=>s!==id);});
+      if(editingParticipantId===id) editingParticipantId=null;
+      saveState(); render(); toast(p.name+" removido(a).");
+    }
+  }
+  if(action==="edit-expense"){editingExpenseId=id;render();
+    const el=document.getElementById("e-desc"); if(el){el.focus();el.select();}}
+  if(action==="cancel-edit-expense"){editingExpenseId=null;render();}
+  if(action==="delete-expense"){
+    const exp=ev.expenses.find(x=>x.id===id);
+    if(exp&&confirm("Excluir o gasto “"+exp.desc+"” ("+fmt(exp.amountCents)+")?")){
+      ev.expenses=ev.expenses.filter(x=>x.id!==id);
+      if(editingExpenseId===id) editingExpenseId=null;
+      saveState(); render(); toast("Gasto excluído.");
+    }
+  }
+  if(action==="split-all"||action==="split-none"){
+    document.querySelectorAll("#e-split input[type=checkbox]").forEach(cb=>{
+      cb.checked=(action==="split-all");
+      cb.closest(".chip").classList.toggle("on",cb.checked);
+    });
+  }
+  if(action==="copy-report"){
+    copyText(buildReport(ev),"Relatório copiado. É só colar no WhatsApp.");
+  }
+  if(action==="share-whatsapp"){
+    const url="https://wa.me/?text="+encodeURIComponent(buildReport(ev));
+    window.open(url,"_blank","noopener");
+  }
+  if(action==="copy-individual"){
+    const calc=calculate(ev);
+    const t=calc.transfers[Number(btn.getAttribute("data-idx"))];
+    if(t) copyText(buildIndividualMessage(ev,t),"Cobrança individual copiada.");
+  }
+});
+
+document.addEventListener("change",e=>{
+  const el=e.target.closest("[data-action-change]");
+  if(!el) return;
+  const ev=activeEvent(); if(!ev) return;
+  if(el.getAttribute("data-action-change")==="toggle-paid"){
+    if(!ev.paid) ev.paid={};
+    const key=el.getAttribute("data-key");
+    if(el.checked) ev.paid[key]=true; else delete ev.paid[key];
+    saveState(); render();
+    toast(el.checked?"Transferência marcada como paga. ✅":"Transferência voltou para pendente.");
+  }
+});
+
+/* Backup */
+document.getElementById("btn-export").addEventListener("click",()=>{
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="prodivideconta-backup.json";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast("Backup exportado.");
+});
+document.getElementById("btn-import").addEventListener("click",()=>{
+  document.getElementById("import-file").click();
+});
+document.getElementById("import-file").addEventListener("change",e=>{
+  const file=e.target.files&&e.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const parsed=JSON.parse(String(reader.result));
+      if(!parsed||!Array.isArray(parsed.events)) throw new Error("formato");
+      if(!confirm("Importar o backup substitui os eventos atuais neste aparelho. Continuar?")) return;
+      state=parsed;
+      editingParticipantId=null; editingExpenseId=null;
+      saveState(); render(); toast("Backup importado.");
+    }catch(err){toast("Arquivo inválido. Importe um backup exportado pelo ProDivideConta.");}
+    e.target.value="";
+  };
+  reader.readAsText(file);
+});
+
+render();
+</script>
+</body>
+</html>
