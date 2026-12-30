@@ -46,6 +46,34 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
   .card h2{margin:0 0 4px;font-size:18px}
   .card .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+  details.section{padding:0;overflow:hidden;border-left:4px solid var(--accent,var(--cyan))}
+  details.section>summary{
+    list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;
+    padding:16px 18px;min-height:64px;user-select:none;-webkit-tap-highlight-color:transparent;
+    background:linear-gradient(90deg,color-mix(in srgb,var(--accent,var(--cyan)) 14%,transparent),transparent 65%);
+  }
+  details.section>summary::-webkit-details-marker{display:none}
+  details.section>summary:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
+  .section-badge{
+    flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+    font-weight:800;font-size:16px;color:#0b0e14;background:var(--accent,var(--cyan));
+  }
+  .section-head-text{flex:1;min-width:0}
+  .section-title{display:block;font-size:18px;font-weight:800;letter-spacing:-.01em}
+  .section-meta{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .section-chevron{flex:0 0 auto;color:var(--muted);font-size:20px;transition:transform .2s ease}
+  details.section[open]>summary .section-chevron{transform:rotate(180deg)}
+  details.section:not([open]){margin-bottom:12px}
+  .section-body{padding:2px 18px 18px}
+  .sticky-bar{
+    position:sticky;top:10px;z-index:30;display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+    background:rgba(18,23,34,.94);backdrop-filter:blur(8px);border:1px solid var(--line);
+    border-radius:14px;padding:10px 12px;margin-bottom:16px;box-shadow:0 10px 28px rgba(0,0,0,.35)
+  }
+  .sticky-bar .sb-main{flex:1 1 160px;min-width:0}
+  .sticky-bar .sb-name{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sticky-bar .sb-sub{color:var(--muted);font-size:13px}
+  .sticky-bar button{flex:0 0 auto}
   label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
   input[type=text],input[type=tel],select,textarea{
     width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);
@@ -119,7 +147,7 @@
   footer .row{justify-content:center}
   footer button{flex:0 1 auto}
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-  @media(max-width:520px){.card{padding:15px}.item{flex-direction:column}.item .actions{align-self:flex-end}}
+  @media(max-width:520px){.card{padding:15px}details.section{padding:0}.section-body{padding:2px 15px 15px}details.section>summary{padding:14px 15px}.item{flex-direction:column}.item .actions{align-self:flex-end}}
 </style>
 </head>
 <body>
@@ -145,7 +173,7 @@
       <button type="button" id="btn-import">Importar backup</button>
       <input type="file" id="import-file" accept="application/json,.json" class="sr-only" aria-label="Arquivo de backup">
     </div>
-    <p>ProDivideConta · versão 1.0 (MVP) · O app só faz as contas — ele não movimenta dinheiro nem confirma pagamentos.</p>
+    <p>ProDivideConta · versão 1.1 · O app só faz as contas — ele não movimenta dinheiro nem confirma pagamentos.</p>
   </footer>
 </div>
 
@@ -281,6 +309,22 @@ function activeEvent(){
 function esc(s){
   return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+const UI_KEY="prodivideconta:ui";
+let uiState=(()=>{try{return JSON.parse(localStorage.getItem(UI_KEY))||{};}catch(e){return{};}})();
+function sectionOpen(key,def){return Object.prototype.hasOwnProperty.call(uiState,key)?!!uiState[key]:def;}
+function setSectionOpen(key,open){
+  uiState[key]=!!open;
+  try{localStorage.setItem(UI_KEY,JSON.stringify(uiState));}catch(e){}
+}
+function sectionHead(key,num,title,meta,accent,defOpen){
+  return '<details class="card section" id="sec-'+key+'" data-section="'+key+'" style="--accent:'+accent+'"'
+    +(sectionOpen(key,defOpen)?" open":"")+'>'
+    +'<summary><span class="section-badge" aria-hidden="true">'+num+'</span>'
+    +'<span class="section-head-text"><span class="section-title">'+esc(title)+'</span>'
+    +(meta?'<span class="section-meta">'+esc(meta)+'</span>':"")
+    +'</span><span class="section-chevron" aria-hidden="true">▾</span></summary>'
+    +'<div class="section-body">';
+}
 let toastTimer=null;
 function toast(msg){
   const el=document.getElementById("toast");
@@ -295,10 +339,21 @@ function render(){
   const ev=activeEvent();
   if(ev) state.activeEventId=ev.id;
 
-  let html='<div class="grid"><div class="col-left">';
+  let html='';
+  if(ev){
+    const calcTop=calculate(ev);
+    const pend=calcTop.transfers.filter(t=>!(ev.paid&&ev.paid[transferKey(t)])).length;
+    html+='<div class="sticky-bar"><div class="sb-main"><div class="sb-name">'+esc(ev.name)+'</div>'
+      +'<div class="sb-sub">Total '+fmt(calcTop.total)+' · '+(pend?pend+(pend===1?' transferência pendente':' transferências pendentes'):'tudo acertado ✅')+'</div></div>'
+      +'<button type="button" class="btn-small" data-action="jump-section" data-target="gastos">Gastos</button>'
+      +'<button type="button" class="btn-small" data-action="jump-section" data-target="acerto">Acerto</button>'
+      +'<button type="button" class="btn-small" data-action="jump-section" data-target="relatorio">Relatório</button></div>';
+  }
+  html+='<div class="grid"><div class="col-left">';
 
   /* Eventos */
-  html+='<section class="card"><h2>1. Evento</h2><p class="hint">Festa, viagem, república, churrasco… cada evento tem suas pessoas e gastos.</p>';
+  html+=sectionHead('evento','1','Evento',ev?ev.name:'nenhum evento criado','#00E5FF',!ev)
+    +'<p class="hint">Festa, viagem, república, churrasco… cada evento tem suas pessoas e gastos.</p>';
   if(state.events.length){
     html+='<div class="event-tabs" role="tablist" aria-label="Eventos">';
     state.events.forEach(e=>{
@@ -317,12 +372,14 @@ function render(){
     html+='<div class="empty" style="margin-top:14px">Nenhum evento ainda. Crie o primeiro acima — ou veja como funciona com um exemplo pronto:<br><br>'
       +'<button type="button" data-action="demo">Criar evento de exemplo (festa com 5 amigos)</button></div>';
   }
-  html+='</section>';
+  html+='</div></details>';
 
   if(ev){
     const editingP=ev.participants.find(p=>p.id===editingParticipantId)||null;
     /* Participantes */
-    html+='<section class="card"><h2>2. Participantes</h2><p class="hint">Quem entra na divisão. A chave Pix é opcional e aparece no relatório de quem vai receber.</p>';
+    html+=sectionHead('participantes','2','Participantes',
+      ev.participants.length+(ev.participants.length===1?' pessoa':' pessoas'),'#8b7bff',ev.participants.length<2)
+      +'<p class="hint">Quem entra na divisão. A chave Pix é opcional e aparece no relatório de quem vai receber.</p>';
     if(ev.participants.length){
       ev.participants.forEach(p=>{
         html+='<div class="item"><div class="main"><div class="title">'+esc(p.name)+'</div>'
@@ -341,11 +398,13 @@ function render(){
       +'<input type="text" id="p-pix" placeholder="CPF, telefone, e-mail ou chave aleatória" maxlength="120" autocomplete="off" value="'+esc(editingP?editingP.pix||"":"")+'">'
       +'<button type="submit" class="btn-primary">'+(editingP?"Salvar participante":"Adicionar participante")+'</button>'
       +(editingP?'<button type="button" class="btn-ghost" style="width:100%;margin-top:8px" data-action="cancel-edit-participant">Cancelar edição</button>':"")
-      +'</form></section>';
+      +'</form></div></details>';
 
     /* Gastos */
     const editingE=ev.expenses.find(x=>x.id===editingExpenseId)||null;
-    html+='<section class="card"><h2>3. Gastos</h2><p class="hint">Lance cada compra: o que foi, quanto custou, quem pagou e entre quem o valor é dividido.</p>';
+    html+=sectionHead('gastos','3','Gastos',
+      ev.expenses.length+(ev.expenses.length===1?' gasto':' gastos')+' · '+fmt(calculate(ev).total),'#FF3355',true)
+      +'<p class="hint">Lance cada compra: o que foi, quanto custou, quem pagou e entre quem o valor é dividido.</p>';
     if(ev.expenses.length){
       const name=id=>{const p=ev.participants.find(x=>x.id===id);return p?p.name:"?";};
       ev.expenses.forEach(exp=>{
@@ -381,7 +440,7 @@ function render(){
     }else{
       html+='<p class="hint" style="margin-top:12px">Cadastre os participantes primeiro para lançar gastos.</p>';
     }
-    html+='</section>';
+    html+='</div></details>';
   }
   html+='</div>';
 
@@ -390,7 +449,10 @@ function render(){
   if(ev){
     const calc=calculate(ev);
     const name=id=>{const p=ev.participants.find(x=>x.id===id);return p?p.name:"?";};
-    html+='<section class="card"><h2>Acerto</h2><p class="hint">Atualiza sozinho a cada lançamento, com o menor número de transferências.</p>'
+    const pendAcerto=calc.transfers.filter(t=>!(ev.paid&&ev.paid[transferKey(t)])).length;
+    html+=sectionHead('acerto','4','Acerto',
+      fmt(calc.total)+' · '+(pendAcerto?pendAcerto+' pendente'+(pendAcerto===1?'':'s'):'tudo acertado'),'#2ee6a8',true)
+      +'<p class="hint">Atualiza sozinho a cada lançamento, com o menor número de transferências.</p>'
       +'<div class="total-box"><div class="label">Total do evento</div><div class="value money">'+fmt(calc.total)+'</div></div>';
     if(ev.participants.length){
       html+='<table><thead><tr><th>Pessoa</th><th>Gastou</th><th>Parte</th><th>Saldo</th></tr></thead><tbody>';
@@ -417,20 +479,20 @@ function render(){
           +'<button type="button" class="btn-small" data-action="copy-individual" data-idx="'+idx+'">Copiar cobrança individual</button></div></div>';
       });
     }
-    html+='</section>';
+    html+='</div></details>';
 
-    html+='<section class="card"><h2>Relatório para o WhatsApp</h2>'
+    html+=sectionHead('relatorio','5','Relatório para o WhatsApp','resumo + Pix, pronto para enviar','#ffc857',false)
       +'<p class="hint">Resumo dos gastos, saldos e transferências com Pix. Confira antes de enviar — a chave Pix de quem recebe aparece no texto.</p>'
       +'<textarea class="report" id="report" readonly aria-label="Relatório do acerto">'+esc(buildReport(ev))+'</textarea>'
       +'<button type="button" class="btn-primary" data-action="copy-report">Copiar relatório</button>'
       +'<button type="button" class="btn-cyan" data-action="share-whatsapp">Enviar pelo WhatsApp</button>'
-      +'</section>';
+      +'</div></details>';
   }else{
-    html+='<section class="card"><h2>Como funciona</h2>'
+    html+=sectionHead('como','?','Como funciona','','#00E5FF',true)
       +'<p class="hint" style="font-size:14px;color:var(--text)">1. Crie um evento (festa, viagem, república).<br>'
       +'2. Cadastre quem participa, com a chave Pix de cada um.<br>'
       +'3. Lance os gastos: quem comprou o quê e por quanto.<br>'
-      +'4. O app calcula o acerto com poucas transferências e monta o relatório para o grupo no WhatsApp.</p></section>';
+      +'4. O app calcula o acerto com poucas transferências e monta o relatório para o grupo no WhatsApp.</p></div></details>';
   }
   html+='</div></div>';
   app.innerHTML=html;
@@ -445,6 +507,7 @@ function bindForms(ev){
     if(!name){toast("Dê um nome ao evento.");return;}
     const novo={id:uid(),name:name,createdAt:Date.now(),participants:[],expenses:[],paid:{}};
     state.events.push(novo); state.activeEventId=novo.id;
+    setSectionOpen('evento',false); setSectionOpen('participantes',true); setSectionOpen('gastos',true);
     editingParticipantId=null; editingExpenseId=null;
     saveState(); render();
     toast("Evento “"+name+"” criado. Agora cadastre os participantes.");
@@ -532,6 +595,8 @@ document.addEventListener("click",e=>{
         {id:uid(),desc:"Ingredientes da sobremesa",amountCents:10000,payerId:people[4].id,splitIds:people.map(p=>p.id)}
       ]};
     state.events.push(demo); state.activeEventId=demo.id;
+    setSectionOpen('evento',false); setSectionOpen('participantes',false);
+    setSectionOpen('gastos',true); setSectionOpen('acerto',true); setSectionOpen('relatorio',false);
     saveState(); render();
     toast("Exemplo criado: total R$ 800,00, cota de R$ 160,00 por pessoa.");
     return;
@@ -539,6 +604,13 @@ document.addEventListener("click",e=>{
   if(action==="select-event"){
     state.activeEventId=id; editingParticipantId=null; editingExpenseId=null;
     saveState(); render(); return;
+  }
+  if(action==="jump-section"){
+    const target=btn.getAttribute("data-target");
+    setSectionOpen(target,true);
+    const el=document.getElementById("sec-"+target);
+    if(el){el.open=true;el.scrollIntoView({behavior:"smooth",block:"start"});}
+    return;
   }
   if(!ev) return;
 
@@ -554,7 +626,7 @@ document.addEventListener("click",e=>{
       saveState(); render(); toast("Evento excluído.");
     }
   }
-  if(action==="edit-participant"){editingParticipantId=id;render();
+  if(action==="edit-participant"){editingParticipantId=id;setSectionOpen('participantes',true);render();
     const el=document.getElementById("p-name"); if(el){el.focus();el.select();}}
   if(action==="cancel-edit-participant"){editingParticipantId=null;render();}
   if(action==="delete-participant"){
@@ -573,7 +645,7 @@ document.addEventListener("click",e=>{
       saveState(); render(); toast(p.name+" removido(a).");
     }
   }
-  if(action==="edit-expense"){editingExpenseId=id;render();
+  if(action==="edit-expense"){editingExpenseId=id;setSectionOpen('gastos',true);render();
     const el=document.getElementById("e-desc"); if(el){el.focus();el.select();}}
   if(action==="cancel-edit-expense"){editingExpenseId=null;render();}
   if(action==="delete-expense"){
@@ -603,6 +675,13 @@ document.addEventListener("click",e=>{
     if(t) copyText(buildIndividualMessage(ev,t),"Cobrança individual copiada.");
   }
 });
+
+document.addEventListener("toggle",e=>{
+  const el=e.target;
+  if(el&&el.matches&&el.matches("details[data-section]")){
+    setSectionOpen(el.getAttribute("data-section"),el.open);
+  }
+},true);
 
 document.addEventListener("change",e=>{
   const el=e.target.closest("[data-action-change]");
