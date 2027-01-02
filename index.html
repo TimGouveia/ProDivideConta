@@ -173,7 +173,7 @@
       <button type="button" id="btn-import">Importar backup</button>
       <input type="file" id="import-file" accept="application/json,.json" class="sr-only" aria-label="Arquivo de backup">
     </div>
-    <p>ProDivideConta · versão 1.1 · O app só faz as contas — ele não movimenta dinheiro nem confirma pagamentos.</p>
+    <p>ProDivideConta · versão 1.1.1 · O app só faz as contas — ele não movimenta dinheiro nem confirma pagamentos.</p>
   </footer>
 </div>
 
@@ -396,7 +396,7 @@ function render(){
       +'<input type="text" id="p-name" placeholder="Ex.: Ana" maxlength="60" autocomplete="off" value="'+esc(editingP?editingP.name:"")+'">'
       +'<label for="p-pix">Chave Pix (opcional)</label>'
       +'<input type="text" id="p-pix" placeholder="CPF, telefone, e-mail ou chave aleatória" maxlength="120" autocomplete="off" value="'+esc(editingP?editingP.pix||"":"")+'">'
-      +'<button type="submit" class="btn-primary">'+(editingP?"Salvar participante":"Adicionar participante")+'</button>'
+      +'<button type="submit" class="btn-primary">'+(editingP?"Atualizar":"Adicionar participante")+'</button>'
       +(editingP?'<button type="button" class="btn-ghost" style="width:100%;margin-top:8px" data-action="cancel-edit-participant">Cancelar edição</button>':"")
       +'</form></div></details>';
 
@@ -434,7 +434,7 @@ function render(){
         +'</div>'
         +'<div class="row"><button type="button" class="btn-small btn-ghost" data-action="split-all">Marcar todos</button>'
         +'<button type="button" class="btn-small btn-ghost" data-action="split-none">Desmarcar todos</button></div>'
-        +'<button type="submit" class="btn-primary">'+(editingE?"Salvar gasto":"Adicionar gasto")+'</button>'
+        +'<button type="submit" class="btn-primary">'+(editingE?"Atualizar":"Adicionar gasto")+'</button>'
         +(editingE?'<button type="button" class="btn-ghost" style="width:100%;margin-top:8px" data-action="cancel-edit-expense">Cancelar edição</button>':"")
         +'</form>';
     }else{
