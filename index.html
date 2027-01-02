@@ -173,7 +173,7 @@
       <button type="button" id="btn-import">Importar backup</button>
       <input type="file" id="import-file" accept="application/json,.json" class="sr-only" aria-label="Arquivo de backup">
     </div>
-    <p>ProDivideConta · versão 1.1.1 · O app só faz as contas — ele não movimenta dinheiro nem confirma pagamentos.</p>
+    <p>ProDivideConta · versão 1.1.2 · O app só faz as contas — ele não movimenta dinheiro nem confirma pagamentos.</p>
   </footer>
 </div>
 
@@ -251,7 +251,7 @@ function buildReport(ev){
   ev.expenses.forEach(exp=>{
     const all=exp.splitIds.length===ev.participants.length;
     const split=all?"":" (dividido entre "+exp.splitIds.map(name).join(", ")+")";
-    lines.push("• "+exp.desc+" — "+fmt(exp.amountCents)+" (pagou: "+name(exp.payerId)+")"+split);
+    lines.push("• "+exp.desc+" — "+fmt(exp.amountCents)+" (pago por "+name(exp.payerId)+")"+split);
   });
   lines.push("");
   lines.push("*Resumo por pessoa:*");
@@ -410,7 +410,7 @@ function render(){
       ev.expenses.forEach(exp=>{
         const all=exp.splitIds.length===ev.participants.length;
         html+='<div class="item"><div class="main"><div class="title">'+esc(exp.desc)+' · <span class="money">'+fmt(exp.amountCents)+'</span></div>'
-          +'<div class="sub">Pagou: '+esc(name(exp.payerId))+' · Dividido entre: '+(all?"todos":esc(exp.splitIds.map(name).join(", ")))+'</div></div>'
+          +'<div class="sub">Pago por '+esc(name(exp.payerId))+' · Dividido entre: '+(all?"todos":esc(exp.splitIds.map(name).join(", ")))+'</div></div>'
           +'<div class="actions"><button type="button" class="btn-small" data-action="edit-expense" data-id="'+exp.id+'">Editar</button>'
           +'<button type="button" class="btn-small btn-danger" data-action="delete-expense" data-id="'+exp.id+'">Excluir</button></div></div>';
       });
